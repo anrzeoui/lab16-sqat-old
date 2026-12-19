@@ -2,6 +2,7 @@ package mn.edu.must.sqat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,7 +39,9 @@ class TicketPricingSpecTest {
     @DisplayName("basePrice: 0-120-оос гадуурх нас exception")
     @ValueSource(ints = {121, Integer.MIN_VALUE, Integer.MAX_VALUE})
     void basePriceRejectsInvalidAge(int age) {
-        assertThrows(IllegalArgumentException.class, () -> tp.basePrice(age));
+        IllegalArgumentException e =
+            assertThrows(IllegalArgumentException.class, () -> tp.basePrice(age));
+        assertTrue(e.getMessage().contains("нас"), e.getMessage());
     }
 
     @ParameterizedTest(name = "{0}: finalPrice({1}, true, 1) = {2}")
@@ -81,11 +84,14 @@ class TicketPricingSpecTest {
     @ParameterizedTest(name = "{0}: finalPrice({1}, {2}, {3}) exception")
     @DisplayName("finalPrice: хүчингүй бүлэг эсвэл нас exception")
     @CsvSource({
-        "T22, 30,  false, -5",
-        "T33, -1,  false, 1",
-        "T34, 121, true,  10"
+        "T22, 30,  false, -5, groupSize",
+        "T33, -1,  false, 1,  нас",
+        "T34, 121, true,  10, нас"
     })
-    void finalPriceRejectsInvalidInput(String id, int age, boolean weekend, int groupSize) {
-        assertThrows(IllegalArgumentException.class, () -> tp.finalPrice(age, weekend, groupSize));
+    void finalPriceRejectsInvalidInput(String id, int age, boolean weekend, int groupSize, String cause) {
+        // Хоёр шалгалт ижил төрлийн exception шиддэг тул аль нь ажилласныг мессежээр ялгана.
+        IllegalArgumentException e =
+            assertThrows(IllegalArgumentException.class, () -> tp.finalPrice(age, weekend, groupSize));
+        assertTrue(e.getMessage().contains(cause), e.getMessage());
     }
 }
